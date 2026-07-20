@@ -20,10 +20,8 @@ public class Game
         string selectedLanguage = langInput switch { "2" => "Spanish", "3" => "French", _ => "English" };
 
         // Initialize Messages with selected language (per sequence diagram)
+        Messages messages = new Messages(selectedLanguage);
 
-        Messages messages = new Messages();
-        messages.SetCurrentLanguage(selectedLanguage);
-        messages.ReadDictionary();
         // Display welcome message
         Console.WriteLine();
         Console.WriteLine(messages.GetMessage("welcome"));
