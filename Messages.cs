@@ -2,7 +2,7 @@ using System.Text.Json;
 
 public class Messages
 {
-    private static readonly string[] SupportedLanguages = { "English", "Spanish", "French" };
+    private static readonly string[] SupportedLanguages = { "English", "Spanish", "French", "Italian" };
 
     public string CurrentLanguage { get; set; }
 
