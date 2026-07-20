@@ -2,20 +2,37 @@ using System.Text.Json;
 
 public class Messages
 {
+    private static readonly string[] SupportedLanguages = { "English", "Spanish", "French", "Italian" };
+
     public string CurrentLanguage { get; set; }
-    private Dictionary<string, string> _dictionary;
-    private Dictionary<string, string> _raceMap;
-    private Dictionary<string, string> _occupationMap;
-    private Dictionary<string, string> _displayRaceMap;
-    private Dictionary<string, string> _displayOccupationMap;
-    private Dictionary<string, string> _displayWeaponMap;
+
+    private Dictionary<string, string> _dictionary = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _raceMap = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _occupationMap = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _displayRaceMap = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _displayOccupationMap = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _displayWeaponMap = new(StringComparer.OrdinalIgnoreCase);
 
     public Messages()
     {
         CurrentLanguage = "English";
-        _dictionary = new Dictionary<string, string>();
-        _raceMap = new Dictionary<string, string>();
-        _occupationMap = new Dictionary<string, string>();
+    }
+
+    // Sets the language and loads its dictionaries in one step, so the two
+    // can never drift out of sync.
+    public Messages(string language)
+    {
+        if (!IsValidLanguage(language))
+            throw new ArgumentException($"Unsupported language: '{language}'", nameof(language));
+
+        CurrentLanguage = language.Trim();
+        ReadDictionary();
+    }
+
+    public bool IsValidLanguage(string? language)
+    {
+        if (string.IsNullOrWhiteSpace(language)) return false;
+        return SupportedLanguages.Contains(language.Trim());
     }
 
     public void SetCurrentLanguage(string language)
@@ -26,61 +43,68 @@ public class Messages
     public void ReadDictionary()
     {
         string jsonPath = Path.Combine(AppContext.BaseDirectory, "language_data.json");
+
+        if (!File.Exists(jsonPath))
+            throw new FileNotFoundException(
+                $"Could not find language_data.json at {jsonPath}. " +
+                "Check that CopyToOutputDirectory is set in the .csproj.", jsonPath);
+
         string jsonText = File.ReadAllText(jsonPath);
         using JsonDocument doc = JsonDocument.Parse(jsonText);
 
-        JsonElement langSection = doc.RootElement.GetProperty(CurrentLanguage);
+        if (!doc.RootElement.TryGetProperty(CurrentLanguage, out JsonElement langSection))
+            throw new InvalidOperationException(
+                $"Language '{CurrentLanguage}' not found in language_data.json. " +
+                $"Available: {string.Join(", ", SupportedLanguages)}");
 
-        _dictionary = new Dictionary<string, string>();
-        foreach (JsonProperty entry in langSection.GetProperty("dictionary").EnumerateObject())
-            _dictionary[entry.Name] = entry.Value.GetString() ?? string.Empty;
+        _dictionary = LoadMap(langSection, "dictionary", CurrentLanguage);
+        _raceMap = LoadMap(langSection, "raceMap", CurrentLanguage);
+        _occupationMap = LoadMap(langSection, "occupationMap", CurrentLanguage);
+        _displayRaceMap = LoadMap(langSection, "displayRaceMap", CurrentLanguage);
+        _displayOccupationMap = LoadMap(langSection, "displayOccupationMap", CurrentLanguage);
+        _displayWeaponMap = LoadMap(langSection, "displayWeaponMap", CurrentLanguage);
+    }
 
-        _raceMap = new Dictionary<string, string>();
-        foreach (JsonProperty entry in langSection.GetProperty("raceMap").EnumerateObject())
-            _raceMap[entry.Name] = entry.Value.GetString() ?? string.Empty;
+    private static Dictionary<string, string> LoadMap(
+        JsonElement langSection, string propertyName, string language)
+    {
+        if (!langSection.TryGetProperty(propertyName, out JsonElement mapElement))
+            throw new InvalidOperationException(
+                $"Missing '{propertyName}' section for language '{language}' in language_data.json.");
 
-        _occupationMap = new Dictionary<string, string>();
-        foreach (JsonProperty entry in langSection.GetProperty("occupationMap").EnumerateObject())
-            _occupationMap[entry.Name] = entry.Value.GetString() ?? string.Empty;
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        _displayRaceMap = new Dictionary<string, string>();
-        foreach (JsonProperty entry in langSection.GetProperty("displayRaceMap").EnumerateObject())
-            _displayRaceMap[entry.Name] = entry.Value.GetString() ?? string.Empty;
+        foreach (JsonProperty entry in mapElement.EnumerateObject())
+            map[entry.Name] = entry.Value.GetString() ?? string.Empty;
 
-        _displayOccupationMap = new Dictionary<string, string>();
-        foreach (JsonProperty entry in langSection.GetProperty("displayOccupationMap").EnumerateObject())
-            _displayOccupationMap[entry.Name] = entry.Value.GetString() ?? string.Empty;
-
-        _displayWeaponMap = new Dictionary<string, string>();
-        foreach (JsonProperty entry in langSection.GetProperty("displayWeaponMap").EnumerateObject())
-            _displayWeaponMap[entry.Name] = entry.Value.GetString() ?? string.Empty;
+        return map;
     }
 
     public string GetMessage(string key)
     {
-        return _dictionary.ContainsKey(key) ? _dictionary[key] : $"[{key}]";
+        return _dictionary.TryGetValue(key, out string? message) ? message : $"[{key}]";
     }
 
     public bool IsValidRace(string? input)
     {
         if (string.IsNullOrWhiteSpace(input)) return false;
-        return _raceMap.ContainsKey(input.Trim().ToLower());
+        return _raceMap.ContainsKey(input.Trim());
     }
 
     public string NormalizeRace(string input)
     {
-        return _raceMap.TryGetValue(input.Trim().ToLower(), out string? canonical) ? canonical : input;
+        return _raceMap.TryGetValue(input.Trim(), out string? canonical) ? canonical : input;
     }
 
     public bool IsValidOccupation(string? input)
     {
         if (string.IsNullOrWhiteSpace(input)) return false;
-        return _occupationMap.ContainsKey(input.Trim().ToLower());
+        return _occupationMap.ContainsKey(input.Trim());
     }
 
     public string NormalizeOccupation(string input)
     {
-        return _occupationMap.TryGetValue(input.Trim().ToLower(), out string? canonical) ? canonical : input;
+        return _occupationMap.TryGetValue(input.Trim(), out string? canonical) ? canonical : input;
     }
 
     public string TranslateRaceForDisplay(string race)
@@ -97,6 +121,4 @@ public class Messages
     {
         return _displayWeaponMap.TryGetValue(weaponType, out string? translated) ? translated : weaponType;
     }
-
-
 }
