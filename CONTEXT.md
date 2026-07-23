@@ -1,0 +1,36 @@
+# Choose Your Own Adventure Game
+
+A text-based console RPG. The player creates a character, travels a branching
+path, and either meets a merchant (south) or fights a dragon (north). This
+glossary fixes the vocabulary the game's code and docs should use for its
+domain concepts.
+
+## Language
+
+**Merchant**:
+The non-player character the player meets by traveling south. Runs a shop where
+unsold items can be bought once each with Gold.
+_Avoid_: Shopkeeper, vendor, trader, store.
+
+**Gold**:
+The player's currency, rolled once at character creation. The only thing spent
+at the Merchant.
+_Avoid_: Money, coins, currency, cash.
+
+**Armor**:
+A flat protection value on the player. When a landed attack deals damage, Armor
+is subtracted from it (never below 1 damage). Distinct from the dodge/defense
+roll, which avoids a hit entirely.
+_Avoid_: Defense, protection stat, mitigation, shield. (Note: "defense roll"
+already refers to the existing Agility-based dodge — do not overload it.)
+
+**Magical Weapon**:
+The player's existing occupation weapon after the Merchant enchants it — its
+`MaxDamage` is raised and its type is re-flavored as magical. Not a separate
+weapon or an extra weapon slot.
+_Avoid_: Enchanted weapon (as a distinct item), upgrade, new weapon.
+
+**Buy-once**:
+The rule that each shop item (Armor, Magical Weapon) can be purchased at most
+once per game. Sold items are excluded from later Merchant visits.
+_Avoid_: One-time, single-use, non-repeatable.
