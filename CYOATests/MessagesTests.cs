@@ -161,6 +161,34 @@ public class MessagesTests
         }
     }
 
+    [TestMethod]
+    public void ReadDictionary_AllMerchantKeysExistInEveryLanguage()
+    {
+        string[] merchantKeys =
+        {
+            "roll_gold", "stats_gold", "stats_armor", "weapon_magical_prefix",
+            "merchant_greeting", "merchant_gold_balance", "merchant_menu_header",
+            "merchant_item_armor", "merchant_item_weapon", "merchant_leave_option",
+            "merchant_purchase_success", "merchant_cannot_afford",
+            "merchant_already_owned", "merchant_no_weapon", "merchant_sold_out",
+            "merchant_farewell"
+        };
+
+        foreach (string language in new[] { "English", "Spanish", "French", "Italian" })
+        {
+            Messages messages = new Messages();
+            messages.SetCurrentLanguage(language);
+            messages.ReadDictionary();
+
+            foreach (string key in merchantKeys)
+            {
+                string result = messages.GetMessage(key);
+                Assert.AreNotEqual($"[{key}]", result,
+                    $"Key '{key}' is missing from the {language} dictionary.");
+            }
+        }
+    }
+
     // --- IsValidRace ---
 
     [TestMethod]

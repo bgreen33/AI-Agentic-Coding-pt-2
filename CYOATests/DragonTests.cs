@@ -126,6 +126,97 @@ public class DragonTests
 
         Assert.IsTrue(player.HealthPoints >= 0);
     }
+
+    // A dragon that always hits (Strength 20 => d20 attack roll is always <=
+    // Strength) against a player who never dodges (Agility 0 => defense roll
+    // is never <= 0). Every Attack therefore lands damage, making the armor
+    // reduction deterministic to assert.
+    private Dragon AlwaysHittingDragon() => new Dragon(new Die())
+    {
+        Name = "Smolderfang",
+        Strength = 20,
+        Weapon = new Weapon("claws", 12, "<<< claws >>>")
+    };
+
+    private Player UndodgingPlayer(int armor, int health) => new Player
+    {
+        Name = "TestHero",
+        Agility = 0,
+        Armor = armor,
+        HealthPoints = health
+    };
+
+    [TestMethod]
+    public void Attack_WithOverwhelmingArmor_TakesExactlyOneDamage()
+    {
+        Dragon dragon = AlwaysHittingDragon();
+        // Armor far above the weapon's 12 max => max(1, damage - armor) == 1.
+        Player player = UndodgingPlayer(armor: 100, health: 30);
+
+        dragon.Attack(player, GetMessages());
+
+        Assert.AreEqual(29, player.HealthPoints);
+    }
+
+    [TestMethod]
+    public void Attack_WithArmor_NeverReducesHealthByMoreThanWeaponMaxMinusArmor()
+    {
+        Dragon dragon = AlwaysHittingDragon();
+        Messages messages = GetMessages();
+
+        // Weapon max is 12, Armor is 3, so a landed hit costs between 1 and 9.
+        // Without armor the ceiling would be 12 — this bound proves reduction.
+        for (int i = 0; i < 200; i++)
+        {
+            Player player = UndodgingPlayer(armor: 3, health: 100);
+
+            dragon.Attack(player, messages);
+
+            int loss = 100 - player.HealthPoints;
+            Assert.IsTrue(loss >= 1 && loss <= 9, $"Loss {loss} outside [1, 9].");
+        }
+    }
+
+    [TestMethod]
+    public void Attack_DamageMessage_ReportsReducedAmountTaken_NotRawDamage()
+    {
+        Dragon dragon = AlwaysHittingDragon();
+        Messages messages = GetMessages();
+
+        // Overwhelming armor pins damageTaken to exactly 1 every hit. The
+        // message must report that reduced 1, not the raw d12 roll. If the
+        // message ever used raw damage, a roll != 1 (~92% of hits) would make
+        // the expected "deals 1 damage" substring absent, so looping catches it.
+        string expected = string.Format(
+            messages.GetMessage("dragon_damage_dealt"), dragon.Name, 1);
+
+        for (int i = 0; i < 50; i++)
+        {
+            Player player = UndodgingPlayer(armor: 100, health: 30);
+
+            string result = dragon.Attack(player, messages);
+
+            StringAssert.Contains(result, expected,
+                $"Iteration {i}: message did not report the reduced amount (1).");
+        }
+    }
+
+    [TestMethod]
+    public void Attack_WithNoArmor_BehavesAsBefore_LossWithinWeaponRange()
+    {
+        Dragon dragon = AlwaysHittingDragon();
+        Messages messages = GetMessages();
+
+        for (int i = 0; i < 200; i++)
+        {
+            Player player = UndodgingPlayer(armor: 0, health: 100);
+
+            dragon.Attack(player, messages);
+
+            int loss = 100 - player.HealthPoints;
+            Assert.IsTrue(loss >= 1 && loss <= 12, $"Loss {loss} outside [1, 12].");
+        }
+    }
 }
 
 [TestClass]

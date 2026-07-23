@@ -93,12 +93,17 @@ public class Dragon
         }
 
         int damage = RollDamage();
-        player.HealthPoints -= damage;
+
+        // Armor reduces the damage that lands, but never below 1 — a fully
+        // armored player still takes a scratch. Distinct from the Agility
+        // defense roll above, which avoids the hit entirely.
+        int damageTaken = Math.Max(1, damage - player.Armor);
+        player.HealthPoints -= damageTaken;
 
         if (player.HealthPoints < 0)
             player.HealthPoints = 0;
 
-        output.Add(string.Format(messages.GetMessage("dragon_damage_dealt"), Name, damage));
+        output.Add(string.Format(messages.GetMessage("dragon_damage_dealt"), Name, damageTaken));
         output.Add(string.Format(messages.GetMessage("player_health_now"), player.Name, player.HealthPoints));
 
         if (player.HealthPoints <= 0)

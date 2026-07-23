@@ -10,6 +10,10 @@ public class Player
     public int Agility { get; set; }
     public int HealthPoints { get; set; }
 
+    public int Gold { get; set; }
+    public int Armor { get; set; }
+    public bool WeaponUpgraded { get; set; }
+
     public Weapon? Weapon { get; set; }
 
     public void CreateCharacter(Messages messages)
@@ -23,6 +27,7 @@ public class Player
         int strengthModifier = RollStrength(messages);
         RollAgility(messages);
         RollHealthPoints(messages, strengthModifier);
+        RollGoldInteractive(messages);
 
         PromptForNextAction(messages);
     }
@@ -120,6 +125,32 @@ public class Player
         HealthPoints = _die.Roll(20) + strengthModifier;
     }
 
+    private void RollGoldInteractive(Messages messages)
+    {
+        PromptRoll(messages.GetMessage("roll_gold"), messages);
+        RollGold();
+    }
+
+    // Starting gold: d20 x 5, so 5-100. Public and side-effect-only on Gold
+    // so tests can assert the range without driving the console prompt.
+    public int RollGold()
+    {
+        Gold = _die.Roll(20) * 5;
+        return Gold;
+    }
+
+    // The player's weapon name for display, prefixed with a localized
+    // "magical" adjective once the merchant has enchanted it. The canonical
+    // Weapon.Type is left untouched so its translation lookup still resolves.
+    public string GetWeaponDisplayName(Messages messages)
+    {
+        if (Weapon == null)
+            return "";
+
+        string name = messages.TranslateWeaponForDisplay(Weapon.Type);
+        return WeaponUpgraded ? messages.GetMessage("weapon_magical_prefix") + name : name;
+    }
+
     private void PromptForNextAction(Messages messages)
     {
         while (true)
@@ -145,10 +176,12 @@ public class Player
         Console.WriteLine(messages.GetMessage("stats_strength") + Strength);
         Console.WriteLine(messages.GetMessage("stats_agility") + Agility);
         Console.WriteLine(messages.GetMessage("stats_health") + HealthPoints);
+        Console.WriteLine(messages.GetMessage("stats_gold") + Gold);
+        Console.WriteLine(messages.GetMessage("stats_armor") + Armor);
 
         if (Weapon != null)
         {
-            Console.WriteLine(messages.GetMessage("stats_weapon") + messages.TranslateWeaponForDisplay(Weapon.Type));
+            Console.WriteLine(messages.GetMessage("stats_weapon") + GetWeaponDisplayName(messages));
             Console.WriteLine(messages.GetMessage("stats_damage") + Weapon.MaxDamage);
         }
     }
@@ -181,7 +214,7 @@ public class Player
         output.Add(string.Format(
             messages.GetMessage("player_attack_intro"),
             messages.TranslateOccupationForDisplay(Occupation),
-            messages.TranslateWeaponForDisplay(Weapon.Type)
+            GetWeaponDisplayName(messages)
         ));
 
         // If this fails to compile, change AsciiArt to whatever exists in Weapon.cs

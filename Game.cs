@@ -60,6 +60,12 @@ public class Game
                     else if (selectedPath == "south")
                     {
                         Console.WriteLine(messages.GetMessage("south_path_narrative"));
+
+                        // A fresh Merchant each visit, but sold/unsold state
+                        // lives on the player, so revisits re-offer only what
+                        // is still unsold.
+                        Merchant merchant = new Merchant(player, messages);
+                        merchant.RunShop();
                     }
                     else if (selectedPath == "north")
                     {
