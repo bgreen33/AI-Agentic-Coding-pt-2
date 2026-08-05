@@ -10,9 +10,22 @@ public class Player
     public int Agility { get; set; }
     public int HealthPoints { get; set; }
 
+    // The ceiling healing counts back toward: locked to the HealthPoints rolled
+    // at creation, so "full health" has a fixed meaning distinct from the
+    // current HealthPoints value. See CONTEXT.md / ADR-0003.
+    public int MaxHealth { get; set; }
+
     public int Gold { get; set; }
     public int Armor { get; set; }
     public bool WeaponUpgraded { get; set; }
+
+    // Consumable Potions carried into the dragon fight (default 0). Unlike Armor
+    // and WeaponUpgraded, this is a spent quantity, not a buy-once ownership flag.
+    public int PotionCount { get; set; }
+
+    // A Potion restores a fixed, dependable amount, mirroring the named combat
+    // constants (ArmorProtection / WeaponDamageBonus) rather than a rolled heal.
+    public const int PotionHealAmount = 10;
 
     public Weapon? Weapon { get; set; }
 
@@ -26,7 +39,7 @@ public class Player
 
         int strengthModifier = RollStrength(messages);
         RollAgility(messages);
-        RollHealthPoints(messages, strengthModifier);
+        RollHealthPointsInteractive(messages, strengthModifier);
         RollGoldInteractive(messages);
 
         PromptForNextAction(messages);
@@ -119,10 +132,20 @@ public class Player
             Agility += _die.Roll(4);
     }
 
-    private void RollHealthPoints(Messages messages, int strengthModifier)
+    private void RollHealthPointsInteractive(Messages messages, int strengthModifier)
     {
         PromptRoll(messages.GetMessage("roll_health"), messages);
+        RollHealthPoints(strengthModifier);
+    }
+
+    // Rolls starting health and locks MaxHealth to it, so MaxHealth always
+    // equals the HealthPoints rolled at creation. Public and side-effect-only
+    // (like RollGold) so tests can assert the cap without the console prompt.
+    public int RollHealthPoints(int strengthModifier)
+    {
         HealthPoints = _die.Roll(20) + strengthModifier;
+        MaxHealth = HealthPoints;
+        return HealthPoints;
     }
 
     private void RollGoldInteractive(Messages messages)
@@ -175,9 +198,10 @@ public class Player
         Console.WriteLine(messages.GetMessage("stats_occupation") + messages.TranslateOccupationForDisplay(Occupation));
         Console.WriteLine(messages.GetMessage("stats_strength") + Strength);
         Console.WriteLine(messages.GetMessage("stats_agility") + Agility);
-        Console.WriteLine(messages.GetMessage("stats_health") + HealthPoints);
+        Console.WriteLine(messages.GetMessage("stats_health") + $"{HealthPoints} / {MaxHealth}");
         Console.WriteLine(messages.GetMessage("stats_gold") + Gold);
         Console.WriteLine(messages.GetMessage("stats_armor") + Armor);
+        Console.WriteLine(messages.GetMessage("stats_potions") + PotionCount);
 
         if (Weapon != null)
         {
@@ -258,6 +282,31 @@ public class Player
             output.Add(dragon.GetRandomDamageReply(messages));
 
         return string.Join(Environment.NewLine, output);
+    }
+
+    // Drinks a Potion: restores PotionHealAmount clamped to MaxHealth and spends
+    // one Potion, returning the narration (mirroring Attack). Pure and string-
+    // returning so its clamping and count decrement are unit-tested without the
+    // combat console loop. A Potion is only spent when it actually heals: with
+    // none left or already at full health this is a no-op that returns a guard
+    // message and leaves HealthPoints and PotionCount untouched.
+    public string UsePotion(Messages messages)
+    {
+        if (PotionCount <= 0)
+            return messages.GetMessage("potion_none_left");
+
+        if (HealthPoints >= MaxHealth)
+            return messages.GetMessage("potion_already_full");
+
+        PotionCount--;
+
+        int before = HealthPoints;
+        HealthPoints = Math.Min(MaxHealth, HealthPoints + PotionHealAmount);
+        int restored = HealthPoints - before;
+
+        return string.Format(
+            messages.GetMessage("potion_heal_narrative"),
+            restored, HealthPoints, MaxHealth, PotionCount);
     }
 
     private void PromptRoll(string prompt, Messages messages)

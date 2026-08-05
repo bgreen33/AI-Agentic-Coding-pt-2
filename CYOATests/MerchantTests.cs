@@ -140,14 +140,14 @@ public class MerchantTests
     // --- Re-offer of unsold items ---
 
     [TestMethod]
-    public void UnsoldItems_ListsBothInitially()
+    public void UnsoldItems_ListsAllThreeInitially()
     {
         Merchant merchant = CreateMerchant(100);
 
         List<Merchant.Item> unsold = merchant.UnsoldItems();
 
         CollectionAssert.AreEquivalent(
-            new[] { Merchant.Item.Armor, Merchant.Item.Weapon }, unsold);
+            new[] { Merchant.Item.Armor, Merchant.Item.Weapon, Merchant.Item.Potion }, unsold);
     }
 
     [TestMethod]
@@ -158,7 +158,81 @@ public class MerchantTests
 
         List<Merchant.Item> unsold = merchant.UnsoldItems();
 
-        // Armor is sold; the weapon was never bought and is still offered.
-        CollectionAssert.AreEquivalent(new[] { Merchant.Item.Weapon }, unsold);
+        // Armor is sold; the weapon was never bought and is still offered, and
+        // the buy-many Potion is always offered.
+        CollectionAssert.AreEquivalent(
+            new[] { Merchant.Item.Weapon, Merchant.Item.Potion }, unsold);
+    }
+
+    // --- Potion: buy-many consumable ---
+
+    [TestMethod]
+    public void CanAfford_Potion_FalseJustBelowPrice()
+    {
+        Assert.IsFalse(CreateMerchant(14).CanAfford(Merchant.Item.Potion));
+    }
+
+    [TestMethod]
+    public void CanAfford_Potion_TrueAtExactPrice()
+    {
+        Assert.IsTrue(CreateMerchant(15).CanAfford(Merchant.Item.Potion));
+    }
+
+    [TestMethod]
+    public void CanAfford_Potion_TrueJustAbovePrice()
+    {
+        Assert.IsTrue(CreateMerchant(16).CanAfford(Merchant.Item.Potion));
+    }
+
+    [TestMethod]
+    public void TryPurchase_Potion_DeductsGoldAndIncrementsCount()
+    {
+        Merchant merchant = CreateMerchant(100);
+
+        Merchant.PurchaseResult result = merchant.TryPurchase(Merchant.Item.Potion);
+
+        Assert.AreEqual(Merchant.PurchaseResult.Success, result);
+        Assert.AreEqual(85, merchant.player.Gold);
+        Assert.AreEqual(1, merchant.player.PotionCount);
+    }
+
+    [TestMethod]
+    public void TryPurchase_Potion_SecondTimeSucceedsAgain_BuyMany()
+    {
+        Merchant merchant = CreateMerchant(100);
+        merchant.TryPurchase(Merchant.Item.Potion);
+
+        Merchant.PurchaseResult result = merchant.TryPurchase(Merchant.Item.Potion);
+
+        // Never AlreadyOwned: the count climbs and Gold is deducted again.
+        Assert.AreEqual(Merchant.PurchaseResult.Success, result);
+        Assert.AreEqual(70, merchant.player.Gold);
+        Assert.AreEqual(2, merchant.player.PotionCount);
+    }
+
+    [TestMethod]
+    public void IsSold_Potion_AlwaysFalse_EvenAfterPurchases()
+    {
+        Merchant merchant = CreateMerchant(100);
+
+        Assert.IsFalse(merchant.IsSold(Merchant.Item.Potion));
+
+        merchant.TryPurchase(Merchant.Item.Potion);
+        merchant.TryPurchase(Merchant.Item.Potion);
+
+        Assert.IsFalse(merchant.IsSold(Merchant.Item.Potion));
+        CollectionAssert.Contains(merchant.UnsoldItems(), Merchant.Item.Potion);
+    }
+
+    [TestMethod]
+    public void TryPurchase_Potion_WhenBroke_IsNoOp()
+    {
+        Merchant merchant = CreateMerchant(14);
+
+        Merchant.PurchaseResult result = merchant.TryPurchase(Merchant.Item.Potion);
+
+        Assert.AreEqual(Merchant.PurchaseResult.CannotAfford, result);
+        Assert.AreEqual(14, merchant.player.Gold);
+        Assert.AreEqual(0, merchant.player.PotionCount);
     }
 }

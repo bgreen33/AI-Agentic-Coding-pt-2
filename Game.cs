@@ -119,6 +119,7 @@ public class Game
         if (string.IsNullOrWhiteSpace(input)) return false;
         string trimmed = input.Trim().ToLower();
         return trimmed == "a" || trimmed == "attack" ||
+               trimmed == "p" || trimmed == "potion" ||
                trimmed == "r" || trimmed == "retreat";
     }
 

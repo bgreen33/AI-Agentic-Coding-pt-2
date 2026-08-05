@@ -34,3 +34,18 @@ _Avoid_: Enchanted weapon (as a distinct item), upgrade, new weapon.
 The rule that each shop item (Armor, Magical Weapon) can be purchased at most
 once per game. Sold items are excluded from later Merchant visits.
 _Avoid_: One-time, single-use, non-repeatable.
+
+**Potion**:
+A consumable the player buys from the Merchant with Gold, buy-many (it never
+sells out and each purchase adds one to `PotionCount`). Drinking one in the
+dragon fight restores a fixed `PotionHealAmount`, clamped to MaxHealth, and
+replaces that round's attack. The project's first consumable — distinct from the
+buy-once upgrades.
+_Avoid_: Elixir, remedy, tonic, healing item.
+
+**MaxHealth**:
+The player's starting-HealthPoints ceiling, locked once at character creation to
+the rolled HealthPoints. Healing never carries HealthPoints above it. Distinct
+from the current HealthPoints value, which falls in combat and rises when a
+Potion is drunk.
+_Avoid_: Max HP, health cap, total health, overheal ceiling.

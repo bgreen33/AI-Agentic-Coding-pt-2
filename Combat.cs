@@ -20,16 +20,10 @@ public class Combat
 
         while (true)
         {
-            PlayerAttacksDragonSequence();
-
-            if (dragon.HealthPoints <= 0)
-                return true;
-
-            DragonAttacksPlayerSequence();
-
-            if (player.HealthPoints <= 0)
-                return false;
-
+            // The player chooses an action each round: attack, drink a Potion,
+            // or retreat. Drinking replaces the attack but the dragon still
+            // swings, so healing is a real trade-off; the Potion guards below
+            // re-prompt without ever advancing the dragon's turn.
             Console.WriteLine(messages.GetMessage("attack_prompt"));
             string? input = Console.ReadLine()?.Trim().ToLower();
 
@@ -40,11 +34,57 @@ public class Combat
                 return false;
             }
 
-            if (input == "a" || input == "attack")
+            if (input == "p" || input == "potion")
+            {
+                // These two guards mirror the no-op cases inside Player.UsePotion
+                // (kept there so the heal is testable in isolation). Combat needs
+                // them here to re-prompt without ever advancing the dragon's turn
+                // — a wasted keypress must never cost a swing. Keep the two in
+                // sync: a Potion is only spent when it actually heals.
+                if (player.PotionCount <= 0)
+                {
+                    Console.WriteLine(messages.GetMessage("potion_none_left"));
+                    continue;
+                }
+
+                if (player.HealthPoints >= player.MaxHealth)
+                {
+                    Console.WriteLine(messages.GetMessage("potion_already_full"));
+                    continue;
+                }
+
+                // A real heal: consume the Potion, then the dragon still swings.
+                Console.WriteLine(player.UsePotion(messages));
+
+                if (DragonSwingFellsPlayer())
+                    return false;
+
                 continue;
+            }
+
+            if (input == "a" || input == "attack")
+            {
+                PlayerAttacksDragonSequence();
+
+                if (dragon.HealthPoints <= 0)
+                    return true;
+
+                if (DragonSwingFellsPlayer())
+                    return false;
+
+                continue;
+            }
 
             Console.WriteLine(messages.GetMessage("invalid"));
         }
+    }
+
+    // The dragon's swing that closes a player action (an attack or a real heal).
+    // Returns true when it drops the player, ending the fight.
+    private bool DragonSwingFellsPlayer()
+    {
+        DragonAttacksPlayerSequence();
+        return player.HealthPoints <= 0;
     }
 
     public string GetCombatStatsDisplay()
@@ -56,9 +96,10 @@ public class Combat
         output.Add(messages.GetMessage("stats_name") + player.Name);
         output.Add(messages.GetMessage("stats_strength") + player.Strength);
         output.Add(messages.GetMessage("stats_agility") + player.Agility);
-        output.Add(messages.GetMessage("stats_health") + player.HealthPoints);
+        output.Add(messages.GetMessage("stats_health") + $"{player.HealthPoints} / {player.MaxHealth}");
         output.Add(messages.GetMessage("stats_gold") + player.Gold);
         output.Add(messages.GetMessage("stats_armor") + player.Armor);
+        output.Add(messages.GetMessage("stats_potions") + player.PotionCount);
 
         if (player.Weapon != null)
         {

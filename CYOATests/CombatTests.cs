@@ -149,3 +149,114 @@ public class CombatTests
         StringAssert.Contains(result, messages.GetMessage("stats_damage"));
     }
 }
+
+// Combat drives Console I/O, so these run isolated with SetIn/SetOut. Combat is
+// made deterministic the same way the armor tests are: a dragon with Strength 20
+// always lands its attack roll, and a player with Agility 0 never dodges, so
+// every dragon turn deals damage — letting us assert whether a turn happened.
+[TestClass]
+[DoNotParallelize]
+public class CombatPotionTests
+{
+    private TextReader? _originalIn;
+    private TextWriter? _originalOut;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _originalIn = Console.In;
+        _originalOut = Console.Out;
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        if (_originalIn != null) Console.SetIn(_originalIn);
+        if (_originalOut != null) Console.SetOut(_originalOut);
+    }
+
+    private Messages CreateEnglishMessages()
+    {
+        Messages messages = new Messages();
+        messages.SetCurrentLanguage("English");
+        messages.ReadDictionary();
+        return messages;
+    }
+
+    private Dragon AlwaysHittingDragon() => new Dragon(new Die())
+    {
+        Name = "Smolderfang",
+        Strength = 20,
+        Agility = 10,
+        HealthPoints = 30,
+        Weapon = new Weapon("claws", 12, "<<< claws >>>")
+    };
+
+    private Player UndodgingPlayer(int health, int maxHealth, int potions) => new Player
+    {
+        Name = "TestHero",
+        Race = "Human",
+        Occupation = "Fighter",
+        Agility = 0,
+        HealthPoints = health,
+        MaxHealth = maxHealth,
+        PotionCount = potions,
+        Weapon = new Weapon("long sword", 12, "-)=====>")
+    };
+
+    [TestMethod]
+    public void DrinkingPotion_Heals_AndDragonStillTakesItsTurn()
+    {
+        Player player = UndodgingPlayer(health: 50, maxHealth: 100, potions: 1);
+        Dragon dragon = AlwaysHittingDragon();
+        Messages messages = CreateEnglishMessages();
+
+        // "p" drinks; the dragon then swings; "r" retreats to end the loop.
+        Console.SetIn(new StringReader("p\nr\n"));
+        Console.SetOut(new StringWriter());
+
+        new Combat(player, dragon, messages).StartCombat();
+
+        // Potion consumed => the heal happened.
+        Assert.AreEqual(0, player.PotionCount);
+        // Healed to 60, then the dragon's guaranteed hit knocked it below 60.
+        Assert.IsTrue(player.HealthPoints < 60,
+            $"Dragon should have taken its turn; health was {player.HealthPoints}.");
+        Assert.IsTrue(player.HealthPoints >= 60 - 12,
+            $"Health {player.HealthPoints} is below the single-hit floor.");
+    }
+
+    [TestMethod]
+    public void DrinkingPotion_WithNonePotions_DoesNotAdvanceDragonTurn()
+    {
+        Player player = UndodgingPlayer(health: 50, maxHealth: 100, potions: 0);
+        Dragon dragon = AlwaysHittingDragon();
+        Messages messages = CreateEnglishMessages();
+
+        Console.SetIn(new StringReader("p\nr\n"));
+        Console.SetOut(new StringWriter());
+
+        new Combat(player, dragon, messages).StartCombat();
+
+        // Guard re-prompted: no heal, and the dragon never swung.
+        Assert.AreEqual(0, player.PotionCount);
+        Assert.AreEqual(50, player.HealthPoints);
+    }
+
+    [TestMethod]
+    public void DrinkingPotion_AtFullHealth_KeepsPotion_AndDoesNotAdvanceDragonTurn()
+    {
+        Player player = UndodgingPlayer(health: 100, maxHealth: 100, potions: 1);
+        Dragon dragon = AlwaysHittingDragon();
+        Messages messages = CreateEnglishMessages();
+
+        Console.SetIn(new StringReader("p\nr\n"));
+        Console.SetOut(new StringWriter());
+
+        new Combat(player, dragon, messages).StartCombat();
+
+        // Guard re-prompted: the Potion is not consumed and the dragon never swung.
+        Assert.AreEqual(1, player.PotionCount);
+        Assert.AreEqual(100, player.HealthPoints);
+    }
+}

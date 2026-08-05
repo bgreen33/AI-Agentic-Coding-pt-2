@@ -189,6 +189,30 @@ public class MessagesTests
         }
     }
 
+    [TestMethod]
+    public void ReadDictionary_AllPotionKeysExistInEveryLanguage()
+    {
+        string[] potionKeys =
+        {
+            "stats_potions", "merchant_item_potion", "merchant_potion_purchased",
+            "potion_heal_narrative", "potion_none_left", "potion_already_full"
+        };
+
+        foreach (string language in new[] { "English", "Spanish", "French", "Italian" })
+        {
+            Messages messages = new Messages();
+            messages.SetCurrentLanguage(language);
+            messages.ReadDictionary();
+
+            foreach (string key in potionKeys)
+            {
+                string result = messages.GetMessage(key);
+                Assert.AreNotEqual($"[{key}]", result,
+                    $"Key '{key}' is missing from the {language} dictionary.");
+            }
+        }
+    }
+
     // --- IsValidRace ---
 
     [TestMethod]

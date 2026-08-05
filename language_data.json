@@ -7,7 +7,7 @@
       "path_north": "1. North",
       "path_south": "2. South",
       "path_exit": "3. Exit",
-      "attack_prompt": "Enter 'a' to attack or 'r' to retreat.",
+      "attack_prompt": "Enter 'a' to attack, 'p' to use a potion, or 'r' to retreat.",
       "victory": "With the dragon vanquished, you collect the horde of gold, return home, rich and famous. The End.",
       "defeat": "The dragon laughs as your eyesight fades. You are defeated. Your family mourns their loss. The End.",
       "retreat": "You quickly retreat. You come home poor but alive to adventure another day. The End.",
@@ -85,7 +85,13 @@
       "merchant_no_weapon": "'You carry no weapon for me to enchant.'",
       "merchant_sold_out": "'I have nothing more for you today.' The merchant waves you on.",
       "merchant_farewell": "'Safe travels!' The merchant returns to his wares as you head back to the path.",
-      "enter_choice": "Enter choice: "
+      "enter_choice": "Enter choice: ",
+      "stats_potions": "Potions: ",
+      "merchant_item_potion": "  Enter 'p' to buy a Potion ({0} gold) - heals you in battle; buy as many as you like.",
+      "merchant_potion_purchased": "You tuck a Potion into your pack. You now have {0} gold and {1} potion(s).",
+      "potion_heal_narrative": "You drink a Potion and recover {0} health. You are now at {1} / {2} health, with {3} potion(s) left.",
+      "potion_none_left": "You reach for a Potion, but your pack is empty.",
+      "potion_already_full": "You are already at full health, so you keep your Potion for later."
     },
     "raceMap": {
       "human": "Human",
@@ -127,7 +133,7 @@
       "path_north": "1. Norte",
       "path_south": "2. Sur",
       "path_exit": "3. Salir",
-      "attack_prompt": "Escribe 'a' para atacar o 'r' para retirarse.",
+      "attack_prompt": "Escribe 'a' para atacar, 'p' para usar una pocion o 'r' para retirarte.",
       "victory": "Ganaste! El dragon ha sido derrotado!",
       "defeat": "Perdiste! El dragon te ha vencido.",
       "retreat": "Te has retirado de la batalla.",
@@ -205,7 +211,13 @@
       "merchant_no_weapon": "'No llevas ningun arma para que yo encante.'",
       "merchant_sold_out": "'No tengo nada mas para ti hoy.' El mercader te despide con la mano.",
       "merchant_farewell": "'Buen viaje!' El mercader vuelve a su mercancia mientras regresas al camino.",
-      "enter_choice": "Escribe tu opcion: "
+      "enter_choice": "Escribe tu opcion: ",
+      "stats_potions": "Pociones: ",
+      "merchant_item_potion": "  Escribe 'p' para comprar una Pocion ({0} de oro) - te cura en batalla; compra las que quieras.",
+      "merchant_potion_purchased": "Guardas una Pocion en tu mochila. Ahora tienes {0} de oro y {1} pocion(es).",
+      "potion_heal_narrative": "Bebes una Pocion y recuperas {0} de vida. Ahora tienes {1} / {2} de vida, con {3} pocion(es) restantes.",
+      "potion_none_left": "Buscas una Pocion, pero tu mochila esta vacia.",
+      "potion_already_full": "Ya tienes la vida al maximo, asi que conservas tu Pocion para despues."
     },
     "raceMap": {
       "humano": "Human",
@@ -247,7 +259,7 @@
       "path_north": "1. Nord",
       "path_south": "2. Sud",
       "path_exit": "3. Quitter",
-      "attack_prompt": "Tapez 'a' pour attaquer ou 'r' pour vous retirer.",
+      "attack_prompt": "Tapez 'a' pour attaquer, 'p' pour utiliser une potion ou 'r' pour vous retirer.",
       "victory": "Vous avez gagne! Le dragon a ete vaincu!",
       "defeat": "Vous avez perdu! Le dragon vous a vaincu.",
       "retreat": "Vous vous etes retire du combat.",
@@ -325,7 +337,13 @@
       "merchant_no_weapon": "'Vous ne portez aucune arme que je puisse enchanter.'",
       "merchant_sold_out": "'Je n'ai plus rien pour vous aujourd'hui.' Le marchand vous fait signe de partir.",
       "merchant_farewell": "'Bon voyage !' Le marchand retourne a sa marchandise tandis que vous regagnez le chemin.",
-      "enter_choice": "Entrez votre choix : "
+      "enter_choice": "Entrez votre choix : ",
+      "stats_potions": "Potions: ",
+      "merchant_item_potion": "  Tapez 'p' pour acheter une Potion ({0} d'or) - vous soigne au combat ; achetez-en autant que vous voulez.",
+      "merchant_potion_purchased": "Vous rangez une Potion dans votre sac. Vous avez maintenant {0} d'or et {1} potion(s).",
+      "potion_heal_narrative": "Vous buvez une Potion et recuperez {0} points de vie. Vous etes maintenant a {1} / {2} de vie, avec {3} potion(s) restantes.",
+      "potion_none_left": "Vous cherchez une Potion, mais votre sac est vide.",
+      "potion_already_full": "Vous etes deja en pleine sante, alors vous gardez votre Potion pour plus tard."
     },
     "raceMap": {
       "humain": "Human",
@@ -367,7 +385,7 @@
       "path_north": "1. Nord",
       "path_south": "2. Sud",
       "path_exit": "3. Esci",
-      "attack_prompt": "Digita 'a' per attaccare o 'r' per ritirarti.",
+      "attack_prompt": "Digita 'a' per attaccare, 'p' per usare una pozione o 'r' per ritirarti.",
       "victory": "Hai vinto! Il drago e stato sconfitto!",
       "defeat": "Hai perso! Il drago ti ha sconfitto.",
       "retreat": "Ti sei ritirato dalla battaglia.",
@@ -445,7 +463,13 @@
       "merchant_no_weapon": "'Non porti nessun'arma che io possa incantare.'",
       "merchant_sold_out": "'Non ho piu nulla per te oggi.' Il mercante ti congeda con un cenno.",
       "merchant_farewell": "'Buon viaggio!' Il mercante torna alla sua merce mentre riprendi il sentiero.",
-      "enter_choice": "Inserisci la tua scelta: "
+      "enter_choice": "Inserisci la tua scelta: ",
+      "stats_potions": "Pozioni: ",
+      "merchant_item_potion": "  Digita 'p' per comprare una Pozione ({0} d'oro) - ti cura in battaglia; comprane quante vuoi.",
+      "merchant_potion_purchased": "Riponi una Pozione nello zaino. Ora hai {0} d'oro e {1} pozione/i.",
+      "potion_heal_narrative": "Bevi una Pozione e recuperi {0} punti vita. Ora sei a {1} / {2} di vita, con {3} pozione/i rimaste.",
+      "potion_none_left": "Cerchi una Pozione, ma il tuo zaino e vuoto.",
+      "potion_already_full": "Sei gia in piena salute, quindi conservi la tua Pozione per dopo."
     },
     "raceMap": {
       "umano": "Human",
