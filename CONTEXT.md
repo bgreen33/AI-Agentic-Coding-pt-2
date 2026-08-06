@@ -49,3 +49,12 @@ the rolled HealthPoints. Healing never carries HealthPoints above it. Distinct
 from the current HealthPoints value, which falls in combat and rises when a
 Potion is drunk.
 _Avoid_: Max HP, health cap, total health, overheal ceiling.
+
+**Checkpoint**:
+The saved pre-fight state of the fully-shopped player, captured once the moment
+the dragon fight begins (a deep-copied `Player.Clone()`, alongside the dragon's
+starting HealthPoints as a plain int). When the dragon fells the player, they may
+_retry_ from it — restored to exactly how they entered the fight, re-facing the
+same Smolderfang healed to full. In-memory only; it does not survive the run. The
+player-facing verb is to _retry_.
+_Avoid_: Save, save-state, savepoint, respawn.

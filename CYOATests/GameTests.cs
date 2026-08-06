@@ -379,4 +379,76 @@ public class GameTests
         Game game = new Game();
         Assert.IsTrue(game.IsValidCombatChoice("  a  "));
     }
+
+    // --- IsValidRetryChoice (Checkpoint retry prompt) ---
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsTrue_ForY()
+    {
+        Game game = new Game();
+        Assert.IsTrue(game.IsValidRetryChoice("y"));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsTrue_ForYes()
+    {
+        Game game = new Game();
+        Assert.IsTrue(game.IsValidRetryChoice("yes"));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsTrue_ForN()
+    {
+        Game game = new Game();
+        Assert.IsTrue(game.IsValidRetryChoice("n"));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsTrue_ForNo()
+    {
+        Game game = new Game();
+        Assert.IsTrue(game.IsValidRetryChoice("no"));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsTrue_ForUppercaseYes()
+    {
+        Game game = new Game();
+        Assert.IsTrue(game.IsValidRetryChoice("YES"));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsTrue_ForPaddedN()
+    {
+        Game game = new Game();
+        Assert.IsTrue(game.IsValidRetryChoice("  n  "));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsFalse_ForUnrelatedInput()
+    {
+        Game game = new Game();
+        Assert.IsFalse(game.IsValidRetryChoice("maybe"));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsFalse_ForNull()
+    {
+        Game game = new Game();
+        Assert.IsFalse(game.IsValidRetryChoice(null));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsFalse_ForEmpty()
+    {
+        Game game = new Game();
+        Assert.IsFalse(game.IsValidRetryChoice(""));
+    }
+
+    [TestMethod]
+    public void IsValidRetryChoice_ReturnsFalse_ForWhitespace()
+    {
+        Game game = new Game();
+        Assert.IsFalse(game.IsValidRetryChoice("   "));
+    }
 }

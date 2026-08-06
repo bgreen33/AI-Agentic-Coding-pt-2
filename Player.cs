@@ -309,6 +309,34 @@ public class Player
             restored, HealthPoints, MaxHealth, PotionCount);
     }
 
+    // A by-value snapshot of the fully-shopped player, used by the dragon-fight
+    // Checkpoint so a defeated player can retry from exactly how they entered the
+    // fight (see ADR-0004). Pure and console-free, like RollGold / UsePotion, so
+    // it is unit-tested without the console. The Weapon is deep-copied on purpose:
+    // the Merchant enchant mutates Weapon.MaxDamage in place on the shared
+    // instance (Merchant.cs), so a shared reference would let a later enchant
+    // retroactively alter the snapshot. A null Weapon clones to null.
+    public Player Clone()
+    {
+        return new Player
+        {
+            Name = Name,
+            Race = Race,
+            Occupation = Occupation,
+            Strength = Strength,
+            Agility = Agility,
+            HealthPoints = HealthPoints,
+            MaxHealth = MaxHealth,
+            Gold = Gold,
+            Armor = Armor,
+            WeaponUpgraded = WeaponUpgraded,
+            PotionCount = PotionCount,
+            Weapon = Weapon == null
+                ? null
+                : new Weapon(Weapon.Type, Weapon.MaxDamage, Weapon.AsciiArt)
+        };
+    }
+
     private void PromptRoll(string prompt, Messages messages)
     {
         while (true)

@@ -91,7 +91,9 @@
       "merchant_potion_purchased": "You tuck a Potion into your pack. You now have {0} gold and {1} potion(s).",
       "potion_heal_narrative": "You drink a Potion and recover {0} health. You are now at {1} / {2} health, with {3} potion(s) left.",
       "potion_none_left": "You reach for a Potion, but your pack is empty.",
-      "potion_already_full": "You are already at full health, so you keep your Potion for later."
+      "potion_already_full": "You are already at full health, so you keep your Potion for later.",
+      "retry_prompt": "The dragon has felled you. Do you want to try the fight again? Enter 'y' for yes or 'n' for no.",
+      "retry_invalid": "Please enter 'y' for yes or 'n' for no."
     },
     "raceMap": {
       "human": "Human",
@@ -217,7 +219,9 @@
       "merchant_potion_purchased": "Guardas una Pocion en tu mochila. Ahora tienes {0} de oro y {1} pocion(es).",
       "potion_heal_narrative": "Bebes una Pocion y recuperas {0} de vida. Ahora tienes {1} / {2} de vida, con {3} pocion(es) restantes.",
       "potion_none_left": "Buscas una Pocion, pero tu mochila esta vacia.",
-      "potion_already_full": "Ya tienes la vida al maximo, asi que conservas tu Pocion para despues."
+      "potion_already_full": "Ya tienes la vida al maximo, asi que conservas tu Pocion para despues.",
+      "retry_prompt": "El dragon te ha derribado. Quieres intentar la pelea de nuevo? Escribe 'y' para si o 'n' para no.",
+      "retry_invalid": "Por favor escribe 'y' para si o 'n' para no."
     },
     "raceMap": {
       "humano": "Human",
@@ -343,7 +347,9 @@
       "merchant_potion_purchased": "Vous rangez une Potion dans votre sac. Vous avez maintenant {0} d'or et {1} potion(s).",
       "potion_heal_narrative": "Vous buvez une Potion et recuperez {0} points de vie. Vous etes maintenant a {1} / {2} de vie, avec {3} potion(s) restantes.",
       "potion_none_left": "Vous cherchez une Potion, mais votre sac est vide.",
-      "potion_already_full": "Vous etes deja en pleine sante, alors vous gardez votre Potion pour plus tard."
+      "potion_already_full": "Vous etes deja en pleine sante, alors vous gardez votre Potion pour plus tard.",
+      "retry_prompt": "Le dragon vous a terrasse. Voulez-vous retenter le combat? Tapez 'y' pour oui ou 'n' pour non.",
+      "retry_invalid": "Veuillez taper 'y' pour oui ou 'n' pour non."
     },
     "raceMap": {
       "humain": "Human",
@@ -469,7 +475,9 @@
       "merchant_potion_purchased": "Riponi una Pozione nello zaino. Ora hai {0} d'oro e {1} pozione/i.",
       "potion_heal_narrative": "Bevi una Pozione e recuperi {0} punti vita. Ora sei a {1} / {2} di vita, con {3} pozione/i rimaste.",
       "potion_none_left": "Cerchi una Pozione, ma il tuo zaino e vuoto.",
-      "potion_already_full": "Sei gia in piena salute, quindi conservi la tua Pozione per dopo."
+      "potion_already_full": "Sei gia in piena salute, quindi conservi la tua Pozione per dopo.",
+      "retry_prompt": "Il drago ti ha abbattuto. Vuoi ritentare il combattimento? Digita 'y' per si o 'n' per no.",
+      "retry_invalid": "Per favore digita 'y' per si o 'n' per no."
     },
     "raceMap": {
       "umano": "Human",

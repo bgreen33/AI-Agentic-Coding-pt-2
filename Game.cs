@@ -123,6 +123,17 @@ public class Game
                trimmed == "r" || trimmed == "retreat";
     }
 
+    // Validates the answer to the post-defeat retry prompt (see ADR-0004),
+    // mirroring the other IsValid* predicates: accepts the yes/no forms
+    // (case- and whitespace-insensitive), rejects empty / whitespace / unrelated.
+    public bool IsValidRetryChoice(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return false;
+        string trimmed = input.Trim().ToLower();
+        return trimmed == "y" || trimmed == "yes" ||
+               trimmed == "n" || trimmed == "no";
+    }
+
     private string PromptForPath(Messages messages)
     {
         while (true)
@@ -162,18 +173,7 @@ public class Game
 
             if (input == "a" || input == "attack")
             {
-                Combat combat = new Combat(player, dragon, messages);
-                bool playerWon = combat.StartCombat();
-
-                if (combat.PlayerRetreated)
-                {
-                    return; //combat already handled retreat message
-                }
-                else
-                {
-                   EndGame(playerWon, false, messages); 
-                }
-                
+                RunDragonFightWithRetry(player, dragon, messages);
                 return;
             }
 
@@ -186,4 +186,65 @@ public class Game
         Console.WriteLine(messages.GetMessage("invalid"));
     }
 }
+
+    // Runs the dragon fight with the Checkpoint retry loop (ADR-0004). The
+    // Checkpoint — the fully-shopped player deep-cloned, plus the dragon's full
+    // rolled HP as a plain int — is captured once, here, before the loop, and
+    // never re-captured, so every retry restores the same pristine starting
+    // state. Retreat (pre-combat or mid-fight) is not defeat and never reaches
+    // the retry prompt; only a zero-HealthPoints loss does.
+    private void RunDragonFightWithRetry(Player player, Dragon dragon, Messages messages)
+    {
+        Player checkpoint = player.Clone();
+        int dragonStartingHealth = dragon.HealthPoints;
+
+        Player currentPlayer = player;
+
+        while (true)
+        {
+            Combat combat = new Combat(currentPlayer, dragon, messages);
+            bool playerWon = combat.StartCombat();
+
+            if (combat.PlayerRetreated)
+                return; // combat already printed the retreat message; never a retry
+
+            if (playerWon)
+            {
+                EndGame(true, false, messages);
+                return;
+            }
+
+            // Defeat: print the "defeat" message once, then ask about a retry.
+            EndGame(false, false, messages);
+
+            if (!PromptForRetry(messages))
+                return; // "no" ends the game; the defeat message is not re-printed
+
+            // "Yes": restore from a fresh clone of the checkpoint (so repeated
+            // retries each start pristine) and heal the same Smolderfang back to
+            // its captured full HP, then loop straight back into the fight.
+            currentPlayer = checkpoint.Clone();
+            dragon.HealthPoints = dragonStartingHealth;
+        }
+    }
+
+    // Re-prompts on invalid input until the player answers yes or no, mirroring
+    // PromptForPath. IsValidRetryChoice is the parallel tested seam.
+    private bool PromptForRetry(Messages messages)
+    {
+        while (true)
+        {
+            Console.WriteLine(messages.GetMessage("retry_prompt"));
+            Console.Write(messages.GetMessage("enter_choice"));
+            string? input = Console.ReadLine()?.Trim().ToLower();
+
+            if (input == "y" || input == "yes")
+                return true;
+
+            if (input == "n" || input == "no")
+                return false;
+
+            Console.WriteLine(messages.GetMessage("retry_invalid"));
+        }
+    }
 }

@@ -213,6 +213,26 @@ public class MessagesTests
         }
     }
 
+    [TestMethod]
+    public void ReadDictionary_AllRetryKeysExistInEveryLanguage()
+    {
+        string[] retryKeys = { "retry_prompt", "retry_invalid" };
+
+        foreach (string language in new[] { "English", "Spanish", "French", "Italian" })
+        {
+            Messages messages = new Messages();
+            messages.SetCurrentLanguage(language);
+            messages.ReadDictionary();
+
+            foreach (string key in retryKeys)
+            {
+                string result = messages.GetMessage(key);
+                Assert.AreNotEqual($"[{key}]", result,
+                    $"Key '{key}' is missing from the {language} dictionary.");
+            }
+        }
+    }
+
     // --- IsValidRace ---
 
     [TestMethod]
