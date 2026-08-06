@@ -90,8 +90,12 @@ restore from the snapshot and re-enter the same fight.
 
 **In-memory only, session-scoped.**
 
-- The checkpoint clone and the captured dragon HP are locals within the
-  dragon-encounter flow, held only for the duration of the retry loop. Nothing is
+- The checkpoint clone and the captured dragon HP live in a small `Checkpoint`
+  module (`Checkpoint.cs`) — constructed at combat entry via
+  `new Checkpoint(player, dragon)` and held as a local for the duration of the
+  retry loop, with `Restore(dragon)` healing the same dragon back to full and
+  returning a fresh player clone. It holds no `Dragon` reference (the dragon's HP
+  is stored as a plain int), so no new `Dragon` seam is introduced. Nothing is
   written to disk and nothing persists across separate playthroughs, consistent
   with ADR-0003 and the potion spec's out-of-scope note.
 

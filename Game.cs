@@ -195,8 +195,10 @@ public class Game
     // the retry prompt; only a zero-HealthPoints loss does.
     private void RunDragonFightWithRetry(Player player, Dragon dragon, Messages messages)
     {
-        Player checkpoint = player.Clone();
-        int dragonStartingHealth = dragon.HealthPoints;
+        // Capture the Checkpoint once, at combat entry: the fully-shopped player
+        // deep-cloned and the dragon's full rolled HP. It owns restoring both, so
+        // every retry starts from the same pristine state (ADR-0004).
+        Checkpoint checkpoint = new Checkpoint(player, dragon);
 
         Player currentPlayer = player;
 
@@ -220,11 +222,9 @@ public class Game
             if (!PromptForRetry(messages))
                 return; // "no" ends the game; the defeat message is not re-printed
 
-            // "Yes": restore from a fresh clone of the checkpoint (so repeated
-            // retries each start pristine) and heal the same Smolderfang back to
-            // its captured full HP, then loop straight back into the fight.
-            currentPlayer = checkpoint.Clone();
-            dragon.HealthPoints = dragonStartingHealth;
+            // "Yes": restore a fresh, pristine player and heal the same Smolderfang
+            // back to full, then loop straight back into the fight.
+            currentPlayer = checkpoint.Restore(dragon);
         }
     }
 
